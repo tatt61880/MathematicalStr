@@ -4,9 +4,7 @@
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   const digits = '0123456789';
   const ascii = alphabet + digits;
-  const range = (start, length) => Array.from(
-    { length }, (_, index) => String.fromCodePoint(start + index)
-  ).join('');
+  const range = (start, length) => Array.from({ length }, (_, index) => String.fromCodePoint(start + index)).join('');
 
   // Gaps in Mathematical Alphanumeric Symbols use Letterlike Symbols instead.
   // https://www.unicode.org/charts/PDF/U1D400.pdf
@@ -14,18 +12,55 @@
     ['bold', 'Mathematical Bold', 0x1d400, 0x1d7ce],
     ['italic', 'Mathematical Italic', 0x1d434, null, { h: 'ℎ' }],
     ['bold-italic', 'Mathematical Bold Italic', 0x1d468, 0x1d7ce],
-    ['script', 'Mathematical Script', 0x1d49c, null, {
-      B: 'ℬ', E: 'ℰ', F: 'ℱ', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', R: 'ℛ',
-      e: 'ℯ', g: 'ℊ', o: 'ℴ',
-    }],
+    [
+      'script',
+      'Mathematical Script',
+      0x1d49c,
+      null,
+      {
+        B: 'ℬ',
+        E: 'ℰ',
+        F: 'ℱ',
+        H: 'ℋ',
+        I: 'ℐ',
+        L: 'ℒ',
+        M: 'ℳ',
+        R: 'ℛ',
+        e: 'ℯ',
+        g: 'ℊ',
+        o: 'ℴ',
+      },
+    ],
     ['bold-script', 'Mathematical Bold Script', 0x1d4d0, 0x1d7ce],
-    ['fraktur', 'Mathematical Fraktur', 0x1d504, null, {
-      C: 'ℭ', H: 'ℌ', I: 'ℑ', R: 'ℜ', Z: 'ℨ',
-    }],
+    [
+      'fraktur',
+      'Mathematical Fraktur',
+      0x1d504,
+      null,
+      {
+        C: 'ℭ',
+        H: 'ℌ',
+        I: 'ℑ',
+        R: 'ℜ',
+        Z: 'ℨ',
+      },
+    ],
     ['bold-fraktur', 'Mathematical Bold Fraktur', 0x1d56c, 0x1d7ce],
-    ['double-struck', 'Mathematical Double-Struck', 0x1d538, 0x1d7d8, {
-      C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ',
-    }],
+    [
+      'double-struck',
+      'Mathematical Double-Struck',
+      0x1d538,
+      0x1d7d8,
+      {
+        C: 'ℂ',
+        H: 'ℍ',
+        N: 'ℕ',
+        P: 'ℙ',
+        Q: 'ℚ',
+        R: 'ℝ',
+        Z: 'ℤ',
+      },
+    ],
     ['sans-serif', 'Mathematical Sans-Serif', 0x1d5a0, 0x1d7e2],
     ['sans-serif-bold', 'Mathematical Sans-Serif Bold', 0x1d5d4, 0x1d7ec],
     ['sans-serif-italic', 'Mathematical Sans-Serif Italic', 0x1d608, 0x1d7e2],
@@ -59,9 +94,7 @@
 
   function halfwidth(character) {
     const code = character.codePointAt(0);
-    if ((code >= 0xff10 && code <= 0xff19) ||
-        (code >= 0xff21 && code <= 0xff3a) ||
-        (code >= 0xff41 && code <= 0xff5a)) {
+    if ((code >= 0xff10 && code <= 0xff19) || (code >= 0xff21 && code <= 0xff3a) || (code >= 0xff41 && code <= 0xff5a)) {
       return String.fromCodePoint(code - 0xfee0);
     }
     return character;

@@ -205,8 +205,7 @@ h3 {
   max-height: 240px;
   padding: 12px;
   overflow: auto;
-  font-family: 'MathematicalStr Math', 'Cambria Math', 'STIX Two Math',
-    'Noto Sans Math', serif;
+  font-family: 'MathematicalStr Math', 'Cambria Math', 'STIX Two Math', 'Noto Sans Math', serif;
   font-size: 1.4rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
