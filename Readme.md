@@ -14,7 +14,7 @@
 ## 変換規則とフォント
 
 - [src/converter.js](src/converter.js) の `definitions` に、変換先の文字範囲と例外を定義しています。たとえば斜体の `h` には「ℎ」を使います。標準の英数字に戻すための対応表も同じ定義から作ります。
-- [src/main.js](src/main.js) が変換結果の表示とコピーを担当します。表示用に同梱したNoto Sans Mathの[配布元と変換方法](fonts/README.md)、[ライセンス](fonts/OFL.txt)も参照してください。
+- [src/main.js](src/main.js) が変換結果の表示とコピーを担当します。同梱フォントの[配布元・変換方法・ライセンス](fonts/README.md)も参照してください。
 - [変換テスト](tests/converter.test.cjs) では、[従来の出力例](tests/fixtures/original.json) との一致や、変換した英数字を元に戻せることを確認します。
 
 ## ローカルでの確認

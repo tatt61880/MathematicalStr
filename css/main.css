@@ -8,6 +8,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'MathematicalStr Serif';
+  src: url('../fonts/STIXTwoMath-Subset.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+210E, U+1D400-1D49B, U+1D7CE-1D7D7;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -205,7 +212,7 @@ h3 {
   max-height: 240px;
   padding: 12px;
   overflow: auto;
-  font-family: 'MathematicalStr Math', 'Cambria Math', 'STIX Two Math', 'Noto Sans Math', serif;
+  font-family: 'MathematicalStr Serif', 'MathematicalStr Math', 'Cambria Math', 'STIX Two Math', 'Noto Sans Math', serif;
   font-size: 1.4rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
