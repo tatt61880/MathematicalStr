@@ -67,3 +67,12 @@ test('empty strings and unknown styles are handled explicitly', () => {
   assert.equal(toPlainText(''), '');
   assert.throws(() => convert('abc', 'missing'), RangeError);
 });
+
+test('絵文字の数字や丸囲み文字を変換・復元時に分解しない', () => {
+  const emoji = '1️⃣2\u20e3#️⃣*️⃣Ⓜ️';
+  for (const { id } of styles) {
+    assert.equal(convert(emoji, id, true), emoji);
+    assert.equal(toPlainText(convert('3' + emoji + '4', id)), '3' + emoji + '4');
+  }
+  assert.equal(toPlainText('ⓂⓂ️'), 'MⓂ️');
+});

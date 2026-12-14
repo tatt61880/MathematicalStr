@@ -100,18 +100,21 @@
     return character;
   }
 
+  // 異体字セレクターやキーキャップの直前の文字を変換すると、1️⃣ や Ⓜ️ が崩れる。
+  const standalone = /.(?![\uFE0E\uFE0F\u20E3])/gsu;
+
   function convert(text, styleId, includeFullwidth = false) {
     const map = maps.get(styleId);
     if (!map) throw new RangeError(`Unknown style: ${styleId}`);
-    return Array.from(text, (character) => {
+    return text.replace(standalone, (character) => {
       const source = includeFullwidth ? halfwidth(character) : character;
       return map.get(source) ?? character;
-    }).join('');
+    });
   }
 
   function toPlainText(text) {
     // Deliberately avoid NFKC: unrelated symbols, kana, and units must survive.
-    return Array.from(text, (character) => reverse.get(character) ?? halfwidth(character)).join('');
+    return text.replace(standalone, (character) => reverse.get(character) ?? halfwidth(character));
   }
 
   const api = Object.freeze({ styles: Object.freeze(styles), convert, toPlainText });
