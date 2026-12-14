@@ -91,6 +91,7 @@
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
         await navigator.clipboard.writeText(text);
       } catch {
+        if (request !== copyRequest) return;
         legacyCopy(text);
       }
       if (request === copyRequest) status.textContent = `${item.style.label}をコピーしました。`;
