@@ -108,25 +108,37 @@
     }
   }
 
-  input.addEventListener('input', updateResults);
+  const undoButton = document.getElementById('undo-button');
+  let previousInput = null;
+
+  function replaceInput(text, message = '') {
+    if (text !== input.value) {
+      previousInput = input.value;
+      undoButton.hidden = false;
+      input.value = text;
+      updateResults();
+      status.textContent = message;
+    }
+    input.focus({ preventScroll: true });
+  }
+
+  function finishEdit() {
+    previousInput = null;
+    undoButton.hidden = true;
+    updateResults();
+  }
+
+  undoButton.addEventListener('click', () => {
+    if (previousInput === null) return;
+    input.value = previousInput;
+    finishEdit();
+    input.focus({ preventScroll: true });
+  });
+  input.addEventListener('input', finishEdit);
   fullwidth.addEventListener('change', updateResults);
-  plainButton.addEventListener('click', () => {
-    input.value = toPlainText(input.value);
-    updateResults();
-    input.focus({ preventScroll: true });
-    status.textContent = '標準の英数字に戻しました。';
-  });
-  clearButton.addEventListener('click', () => {
-    input.value = '';
-    updateResults();
-    input.focus({ preventScroll: true });
-    status.textContent = '入力をクリアしました。';
-  });
-  exampleButton.addEventListener('click', () => {
-    input.value = 'Hello 123\nABC xyz';
-    updateResults();
-    input.focus({ preventScroll: true });
-  });
+  plainButton.addEventListener('click', () => replaceInput(toPlainText(input.value), '標準の英数字に戻しました。'));
+  clearButton.addEventListener('click', () => replaceInput('', '入力をクリアしました。'));
+  exampleButton.addEventListener('click', () => replaceInput('Hello 123\nABC xyz'));
   // Browsers may restore form values when returning to the page.
   window.addEventListener('pageshow', updateResults);
   updateResults();
