@@ -53,7 +53,8 @@
     }
     plainButton.disabled = toPlainText(text) === text;
     clearButton.disabled = text.length === 0;
-    document.getElementById('empty-message').hidden = text.length !== 0;
+    results.hidden = text.length === 0;
+    document.getElementById('empty-message').hidden = !results.hidden;
   }
 
   function legacyCopy(text) {

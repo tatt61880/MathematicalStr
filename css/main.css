@@ -177,7 +177,7 @@ h2 {
   font-size: 1rem;
 }
 
-#result {
+#result:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -217,11 +217,6 @@ h3 {
   line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.result-text:empty::before {
-  color: #8992a6;
-  content: '—';
 }
 
 .result-text:focus-visible {
@@ -283,7 +278,7 @@ h3 {
 }
 
 @media (width <= 600px) {
-  #result {
+  #result:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
