@@ -11,7 +11,7 @@
   const results = document.getElementById('result');
   const cards = [];
   let copyRequest = 0;
-  let restoreOutput = null;
+  let clearCopyFeedback = null;
 
   for (const style of styles) {
     const card = document.createElement('section');
@@ -35,9 +35,11 @@
     const header = document.createElement('div');
     header.className = 'result-header';
     header.append(heading, button);
-    card.append(header, output);
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'status');
+    card.append(header, output, notice);
     results.append(card);
-    const item = { style, card, heading, output, button, text: '' };
+    const item = { style, card, heading, output, button, notice, text: '' };
     button.addEventListener('click', () => copyResult(item));
     cards.push(item);
   }
@@ -45,8 +47,8 @@
   function resetCopy() {
     copyRequest += 1;
     status.textContent = '';
-    restoreOutput?.();
-    restoreOutput = null;
+    clearCopyFeedback?.();
+    clearCopyFeedback = null;
   }
 
   function updateResults() {
@@ -118,7 +120,19 @@
         if (request !== copyRequest) return;
         legacyCopy(text);
       }
-      if (request === copyRequest) status.textContent = `${item.heading.textContent}をコピーしました。`;
+      if (request !== copyRequest) return;
+      const label = item.heading.textContent;
+      item.button.textContent = '完了';
+      item.button.setAttribute('aria-label', `${label}のコピー完了`);
+      item.notice.className = 'visually-hidden';
+      item.notice.textContent = `${label}をコピーしました。`;
+      const timer = setTimeout(resetCopy, 3000);
+      clearCopyFeedback = () => {
+        clearTimeout(timer);
+        item.button.textContent = 'コピー';
+        item.button.setAttribute('aria-label', `${label}をコピー`);
+        item.notice.textContent = '';
+      };
     } catch {
       if (request !== copyRequest) return;
       // 段落の範囲選択では末尾の改行が欠けるため、手動コピー時だけ入力欄に置き換える。
@@ -131,9 +145,11 @@
       field.style.height = `${item.output.offsetHeight}px`;
       field.defaultValue = text;
       item.output.replaceWith(field);
-      status.textContent = 'コピーできませんでした。選択された変換結果を手動でコピーしてください。';
-      restoreOutput = () => {
+      item.notice.className = 'copy-error';
+      item.notice.textContent = 'コピーできませんでした。選択された変換結果を手動でコピーしてください。';
+      clearCopyFeedback = () => {
         field.replaceWith(item.output);
+        item.notice.textContent = '';
       };
       field.focus({ preventScroll: true });
       field.select();
