@@ -11,6 +11,7 @@
   const results = document.getElementById('result');
   const cards = [];
   let copyRequest = 0;
+  let restoreOutput = null;
 
   for (const style of styles) {
     const card = document.createElement('section');
@@ -36,15 +37,20 @@
     header.append(heading, button);
     card.append(header, output);
     results.append(card);
-    const item = { style, output, button, text: '' };
+    const item = { style, heading, output, button, text: '' };
     button.addEventListener('click', () => copyResult(item));
     cards.push(item);
   }
 
-  function updateResults() {
-    // Ignore a pending clipboard notification after the input has changed.
+  function resetCopy() {
     copyRequest += 1;
     status.textContent = '';
+    restoreOutput?.();
+    restoreOutput = null;
+  }
+
+  function updateResults() {
+    resetCopy();
     const text = input.value;
     for (const item of cards) {
       item.text = convert(text, item.style.id, fullwidth.checked);
@@ -84,9 +90,9 @@
   }
 
   async function copyResult(item) {
-    const request = ++copyRequest;
+    resetCopy();
+    const request = copyRequest;
     const text = item.text;
-    status.textContent = '';
     try {
       try {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
@@ -98,13 +104,23 @@
       if (request === copyRequest) status.textContent = `${item.style.label}をコピーしました。`;
     } catch {
       if (request !== copyRequest) return;
-      const range = document.createRange();
-      range.selectNodeContents(item.output);
-      const selection = window.getSelection();
-      item.output.focus({ preventScroll: true });
-      selection.removeAllRanges();
-      selection.addRange(range);
+      // 段落の範囲選択では末尾の改行が欠けるため、手動コピー時だけ入力欄に置き換える。
+      const field = document.createElement('textarea');
+      field.id = item.output.id;
+      field.className = 'result-text';
+      field.dir = 'auto';
+      field.readOnly = true;
+      field.setAttribute('aria-labelledby', item.heading.id);
+      field.style.height = `${item.output.offsetHeight}px`;
+      field.defaultValue = text;
+      item.output.replaceWith(field);
       status.textContent = 'コピーできませんでした。選択された変換結果を手動でコピーしてください。';
+      restoreOutput = () => {
+        field.replaceWith(item.output);
+      };
+      field.focus({ preventScroll: true });
+      field.select();
+      field.setSelectionRange(0, text.length);
     }
   }
 

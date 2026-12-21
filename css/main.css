@@ -223,6 +223,15 @@ h3 {
   outline-offset: -3px;
 }
 
+textarea.result-text {
+  display: block;
+  width: 100%;
+  color: inherit;
+  resize: none;
+  background: #ffffff;
+  border: 0;
+}
+
 .about {
   padding: 16px 18px 100px;
   font-size: 0.85rem;
