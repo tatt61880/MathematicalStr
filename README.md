@@ -17,6 +17,10 @@
 - [src/main.js](src/main.js) が変換結果の表示とコピーを担当します。同梱フォントの[配布元・変換方法・ライセンス](fonts/README.md)も参照してください。
 - [変換テスト](tests/converter.test.cjs) では、[従来の出力例](tests/fixtures/original.json) との一致や、変換した英数字を元に戻せることを確認します。
 
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
+
 ## ローカルでの確認
 
 [index.html](index.html) をブラウザで開くだけで利用できます。

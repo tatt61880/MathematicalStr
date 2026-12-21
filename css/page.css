@@ -46,6 +46,85 @@ html:has(header :focus) {
   white-space: nowrap;
 }
 
+.author-heading {
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: #000055;
+  background-color: #e8edff;
+}
+
+footer {
+  padding-bottom: 10px;
+  text-align: left;
+  background: white;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.375em 1em;
+  align-items: center;
+  margin: 10px 1em;
+  overflow-wrap: anywhere;
+}
+
+.profile-icon {
+  grid-row: span 2;
+  height: auto;
+}
+
+.profile-name {
+  margin: 0;
+  font-weight: bold;
+  overflow-wrap: normal;
+}
+
+.profile-links {
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  list-style: none;
+}
+
+/* 2つ目以降のリンクは、折り返してもアカウント名の左端にそろえる。 */
+.profile-links li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8em;
+  align-items: center;
+  padding-inline-start: 2em;
+}
+
+.profile-links .account {
+  gap: 0;
+  max-width: calc(100% + 2em);
+  min-height: 2.25em;
+  margin-inline-start: -2em;
+}
+
+.profile-links .account::after {
+  margin-inline-start: 0.2em;
+}
+
+.profile-links img {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 1em;
+  object-fit: contain;
+}
+
+@media (width <= 42em) {
+  .profile-icon {
+    grid-row: auto;
+  }
+
+  .profile-links {
+    grid-column: 1 / -1;
+  }
+}
+
 a[target='_blank'] {
   display: inline-flex;
   gap: 0.2em;
