@@ -184,6 +184,10 @@ h2 {
   margin-top: 12px;
 }
 
+#unchanged-message:not([hidden]) + #result {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .result-card {
   min-width: 0;
   overflow: hidden;

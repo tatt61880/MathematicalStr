@@ -37,7 +37,7 @@
     header.append(heading, button);
     card.append(header, output);
     results.append(card);
-    const item = { style, heading, output, button, text: '' };
+    const item = { style, card, heading, output, button, text: '' };
     button.addEventListener('click', () => copyResult(item));
     cards.push(item);
   }
@@ -61,6 +61,23 @@
     clearButton.disabled = text.length === 0;
     results.hidden = text.length === 0;
     document.getElementById('empty-message').hidden = !results.hidden;
+
+    // どの書体でも変わらないときは、コピーできる欄を1つ残す。
+    const unchanged = text.length > 0 && cards.every((item) => item.text === text);
+    const first = cards[0];
+    for (const item of cards) item.card.hidden = unchanged && item !== first;
+    first.heading.textContent = unchanged ? '入力と同じ文字列' : first.style.label;
+    first.button.setAttribute('aria-label', `${first.heading.textContent}をコピー`);
+    const message = document.getElementById('unchanged-message');
+    message.hidden = !unchanged;
+    if (!unchanged) return;
+    if (!fullwidth.checked && convert(text, 'bold', true) !== text) {
+      message.textContent = '全角の英数字を変換するには「全角英数字も変換」をオンにしてください。';
+    } else if (!plainButton.disabled) {
+      message.textContent = '別の書体に変換するには「標準の英数字に戻す」を押してください。';
+    } else {
+      message.textContent = '半角の英数字を入力すると、書体ごとの変換結果が表示されます。';
+    }
   }
 
   function legacyCopy(text) {
@@ -101,7 +118,7 @@
         if (request !== copyRequest) return;
         legacyCopy(text);
       }
-      if (request === copyRequest) status.textContent = `${item.style.label}をコピーしました。`;
+      if (request === copyRequest) status.textContent = `${item.heading.textContent}をコピーしました。`;
     } catch {
       if (request !== copyRequest) return;
       // 段落の範囲選択では末尾の改行が欠けるため、手動コピー時だけ入力欄に置き換える。
