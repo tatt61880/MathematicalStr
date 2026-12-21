@@ -73,12 +73,6 @@ a {
   background: #ffffff;
 }
 
-.page-header {
-  padding: 10px;
-  text-align: center;
-  background: #c0cbff;
-}
-
 h1,
 h2,
 h3,
@@ -86,19 +80,9 @@ p {
   margin: 0;
 }
 
-h1 {
-  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
-  color: #000055;
-}
-
 .byline {
   margin-top: 4px;
   font-size: 0.8rem;
-}
-
-#version-info {
-  margin-left: 12px;
-  color: #47577d;
 }
 
 .input-section,
