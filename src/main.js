@@ -51,9 +51,13 @@
     clearCopyFeedback = null;
   }
 
-  function updateResults() {
+  function updateResults(resetScroll = false) {
     resetCopy();
     const text = input.value;
+    // WebKitでは非表示にした後に戻すと、再表示時に元の位置が残る。
+    if (resetScroll) {
+      for (const item of cards) item.output.scrollTo(0, 0);
+    }
     for (const item of cards) {
       item.text = convert(text, item.style.id, fullwidth.checked);
       item.output.textContent = item.text;
@@ -165,30 +169,37 @@
       previousInput = input.value;
       undoButton.hidden = false;
       input.value = text;
-      updateResults();
+      updateResults(true);
       status.textContent = message;
     }
     input.focus({ preventScroll: true });
   }
 
-  function finishEdit() {
+  function finishEdit(resetScroll) {
     previousInput = null;
     undoButton.hidden = true;
-    updateResults();
+    updateResults(resetScroll);
   }
 
   undoButton.addEventListener('click', () => {
     if (previousInput === null) return;
     input.value = previousInput;
-    finishEdit();
+    finishEdit(true);
     input.focus({ preventScroll: true });
   });
-  input.addEventListener('input', finishEdit);
-  fullwidth.addEventListener('change', updateResults);
+  let replacesAll = false;
+  input.addEventListener('beforeinput', () => {
+    replacesAll = input.selectionStart === 0 && input.selectionEnd === input.value.length;
+  });
+  input.addEventListener('input', (event) => {
+    finishEdit(replacesAll || event.inputType === 'historyUndo' || event.inputType === 'historyRedo');
+    replacesAll = false;
+  });
+  fullwidth.addEventListener('change', () => updateResults());
   plainButton.addEventListener('click', () => replaceInput(toPlainText(input.value), '標準の英数字に戻しました。'));
   clearButton.addEventListener('click', () => replaceInput('', '入力をクリアしました。'));
   exampleButton.addEventListener('click', () => replaceInput('Hello 123\nABC xyz'));
   // Browsers may restore form values when returning to the page.
-  window.addEventListener('pageshow', updateResults);
+  window.addEventListener('pageshow', () => updateResults());
   updateResults();
 })();
