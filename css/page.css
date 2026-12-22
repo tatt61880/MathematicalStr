@@ -71,7 +71,7 @@ footer {
 
 .profile-icon {
   grid-row: span 2;
-  height: auto;
+  width: 100px;
 }
 
 .profile-name {
@@ -164,7 +164,12 @@ button.icon-button:hover:not(:disabled) {
 
 .icon-button img {
   display: block;
+  width: 100%;
   height: auto;
+}
+
+#logo {
+  width: 40px;
 }
 
 #logo:focus-visible {

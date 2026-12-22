@@ -158,14 +158,146 @@
     }
     paint(phase - 1, y, 212);
     paint(phase, -212, y);
+    lightBar(u, y, 200);
+  }
+
+  function lightBar(u, y, radius) {
     if (u > 0 && u < 1) {
-      const span = 200 * Math.sin(Math.PI * u);
+      const span = radius * Math.sin(Math.PI * u);
       const light = ctx.createLinearGradient(-span, 0, span, 0);
       light.addColorStop(0, '#4263f000');
       light.addColorStop(0.5, '#4263f0');
       light.addColorStop(1, '#4263f000');
       ctx.fillStyle = light;
       ctx.fillRect(-span, y - 2, 2 * span, 4);
+    }
+  }
+
+  // 今回は黄色から緑までの4体が変身する。
+  const cast = [
+    ['script', '筆記体', ['#bcaf00', '#a99900', '#895f00']],
+    ['bold', '太字', ['#487ebb', '#4074ad', '#080973']],
+    ['italic', '斜体', ['#03bcbc', '#02acad', '#006167']],
+    ['double-struck', '白抜き', ['#04bd04', '#00ac0a', '#006019']],
+  ];
+  const orange = ['#ee8707', '#da7500', '#8f4200'];
+  const brown = ['#a06434', '#854419', '#4a280c'];
+  const letters = cast.map(([style]) => convert('T', style));
+  const showTime = 8.6;
+  bind('.profile-icon', '黄色、青、水色、緑の4体が筆記体、太字、斜体、白抜きのTに変身します', letters, showTime, drawAuthor);
+
+  // 頭と胴の厚みを1とし、すべてのTを同じ視点から透視投影する。
+  function character([front, side, ink], x, y, size, eye) {
+    function point(a, b, z = 0.5) {
+      const k = 1380 / (1380 - size * (z - a) * Math.SQRT1_2);
+      return [(x + size * (a + z) * Math.SQRT1_2) * k, eye + (y + size * b - eye) * k];
+    }
+    function face(color, ...points) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (const p of points) ctx.lineTo(...point(...p));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.strokeStyle = ink;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = size * 0.016;
+    face('#918845', [0.68, 0], [0.68, 0, 0.18], [0.97, 1, 0.18], [0.97, 1]);
+    ctx.lineWidth = size * 0.032;
+    if (eye > y) {
+      for (const a of [-1.5, 0.5]) face(side, [a, 0], [a + 1, 0], [a + 1, 0, -0.5], [a, 0, -0.5]);
+    }
+    if (eye > y + size) face(side, [-0.5, 1], [0.5, 1], [0.5, 1, -0.5], [-0.5, 1, -0.5]);
+    face(side, [-0.5, 0], [-0.5, 1], [-0.5, 1, -0.5], [-0.5, 0, -0.5]);
+    ctx.lineWidth = size * 0.016;
+    face('#ffff8a', [-0.68, 0], [-0.68, 0, 0.18], [-0.97, 1, 0.18], [-0.97, 1]);
+    ctx.lineWidth = size * 0.032;
+    face(side, [-1.5, -1], [-1.5, 0], [-1.5, 0, -0.5], [-1.5, -1, -0.5]);
+    if (eye < y - size) face(front, [-1.5, -1], [1.5, -1], [1.5, -1, -0.5], [-1.5, -1, -0.5]);
+    face(front, [-1.5, -1], [1.5, -1], [1.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1], [-0.5, 0], [-1.5, 0]);
+    ctx.lineWidth = size * 0.014;
+    face('#bbbb5d', [-1.5, -0.79], [-1.5, -0.4], [-1.5, -0.4, 0.18], [-1.5, -0.79, 0.18]);
+    for (const a of [-0.5, 0.1]) face('#bbbb5d', [a, 1, 0.72], [a + 0.4, 1, 0.72], [a + 0.4, 0.5, 0.72], [a, 0.5, 0.72]);
+    for (const a of [-0.79, 0.79]) face(ink, [a - 0.085, -0.74], [a + 0.085, -0.74], [a + 0.085, -0.37], [a - 0.085, -0.37]);
+    ctx.lineWidth = size * 0.044;
+    ctx.beginPath();
+    ctx.moveTo(...point(-0.24, -0.24));
+    ctx.quadraticCurveTo(...point(0, -0.01), ...point(0.24, -0.24));
+    ctx.stroke();
+  }
+
+  function drawAuthor(icon, elapsed, reduced) {
+    const t = reduced ? showTime / 2 : Math.min(elapsed, showTime - elapsed);
+    const reveal = ease((t - 0.36) / 0.2);
+    if (!reveal) {
+      ctx.drawImage(icon, -200, -200, 400, 400);
+      return;
+    }
+
+    // アイコンの外まで視野を広げ、黄色いTの全身を見せてから横に並ぶ。
+    const pull = ease((t - 0.56) / 0.54);
+    const spread = ease((t - 1.32) / 0.7);
+    const level = ease((t - 1.8) / 0.52);
+    const width = mix(200, 320, pull);
+    const height = mix(200, 216, pull);
+    ctx.beginPath();
+    ctx.rect(-width, -height, 2 * width, 2 * height);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(237,244,251,' + pull + ')';
+    ctx.fillRect(-width, -height, 2 * width, 2 * height);
+
+    // 上下の2体はフレームの外に続く。間の4体だけを抜き出す。
+    // AtCoderの実力差400での勝率比にちなみ、1段上がるごとに体積を1/6にする。
+    const ratio = Math.cbrt(1 / 6);
+    const eye = mix(-132, -80, pull);
+    const center = mix(10, 0, pull);
+    let unit = mix(104 / ratio, 100, pull);
+    let bottom = mix(165 + (2 * 104) / ratio, 200, pull);
+    character(orange, center, bottom + unit / ratio, unit / ratio, eye);
+    cast.forEach(([, label, colors], i) => {
+      const ink = colors[2];
+      const x = mix(center, [-150, 85, 213, 287][i], spread);
+      const y = mix(bottom, 60, level) - unit;
+      const phase = t - 2.53 - i * 0.27;
+      const progress = ease(phase / 0.36);
+      const sweep = mix(-160, 135, progress);
+      const shift = ease((phase - 0.12) / 0.37);
+
+      // Aと同じように上から書体を切り替え、変身した文字を等間隔に並べる。
+      if (phase < 0.36) {
+        ctx.save();
+        if (phase > 0) {
+          ctx.beginPath();
+          ctx.rect(-width, sweep, 2 * width, height - sweep);
+          ctx.clip();
+        }
+        character(colors, x, y, unit, eye);
+        ctx.restore();
+      }
+      if (phase > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-width, -height, 2 * width, height + sweep);
+        ctx.clip();
+        ctx.translate(mix(Math.min(x, width - 60), (i - 1.5) * 152, shift), -14);
+        letter(letters[i], 114, ink);
+        caption(label, 112, ink);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(x, 0);
+        lightBar(progress, sweep, Math.max(1.8 * unit, 80));
+        ctx.restore();
+      }
+      bottom -= 2 * unit;
+      unit *= ratio;
+    });
+    character(brown, center, bottom - unit, unit, eye);
+    if (reveal < 1) {
+      ctx.globalAlpha = 1 - reveal;
+      ctx.drawImage(icon, -200, -200, 400, 400);
     }
   }
 })();
