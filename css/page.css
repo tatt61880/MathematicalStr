@@ -118,6 +118,7 @@ footer {
 @media (width <= 42em) {
   .profile-icon {
     grid-row: auto;
+    width: 56px;
   }
 
   .profile-links {
