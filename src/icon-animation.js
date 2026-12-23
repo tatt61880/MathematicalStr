@@ -16,13 +16,13 @@
   }
 
   // 書体ごとの余白の差を除いて、文字の輪郭を中央にそろえる。
-  function letter(text, size, color) {
+  function letter(text, size, color, maxWidth = size) {
     ctx.save();
     ctx.font = font;
     const metrics = ctx.measureText(text);
     const w = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
     const h = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
-    const scale = size / Math.max(w, h, 1);
+    const scale = Math.min(size / Math.max(h, 1), maxWidth / Math.max(w, 1));
     ctx.scale(scale, scale);
     ctx.fillStyle = color;
     ctx.fillText(text, metrics.actualBoundingBoxLeft - w / 2, metrics.actualBoundingBoxAscent - h / 2);
@@ -269,10 +269,9 @@
       const y = mix(bottom, 60, level) - unit;
       const phase = t - 2.53 - i * 0.27;
       const progress = ease(phase / 0.36);
-      const sweep = mix(-160, 135, progress);
-      const shift = ease((phase - 0.12) / 0.37);
+      const sweep = mix(y - 1.1 * unit - 8, 130, progress);
 
-      // Aと同じように上から書体を切り替え、変身した文字を等間隔に並べる。
+      // Aと同じように上から書体を切り替える。
       if (phase < 0.36) {
         ctx.save();
         if (phase > 0) {
@@ -288,13 +287,17 @@
         ctx.beginPath();
         ctx.rect(-width, -height, 2 * width, height + sweep);
         ctx.clip();
-        ctx.translate(mix(Math.min(x, width - 60), (i - 1.5) * 152, shift), -14);
-        letter(letters[i], 114, ink);
-        caption(label, 112, ink);
+        // 元の体の高さと足元を保ち、横に広い筆記体には余白を多く取る。
+        const column = [-153, 60, 173, 262][i];
+        const letterX = mix(x, column, ease((phase - 0.1) / 0.26));
+        ctx.translate(column, 0);
+        caption(label, 102, ink);
+        ctx.translate(letterX - column, y);
+        letter(letters[i], 2 * unit, ink, 2.8 * unit);
         ctx.restore();
         ctx.save();
-        ctx.translate(x, 0);
-        lightBar(progress, sweep, Math.max(1.8 * unit, 80));
+        ctx.translate(letterX, 0);
+        lightBar(progress, sweep, Math.min(width - Math.abs(letterX), Math.max(1.8 * unit, 60)));
         ctx.restore();
       }
       bottom -= 2 * unit;
