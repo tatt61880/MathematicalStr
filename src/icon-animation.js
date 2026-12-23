@@ -262,6 +262,7 @@
     const camera = { center, eye: mix(-135, -80, pull), distance: mix(980, 1380, pull) };
     let unit = mix(102 / ratio, 100, pull);
     let bottom = mix(160, 0, pull) + 2 * unit;
+    const aboveEye = [];
     character(orange, center, bottom + unit / ratio, unit / ratio, camera);
     cast.forEach(([, label, colors], i) => {
       const ink = colors[2];
@@ -271,8 +272,10 @@
       const progress = ease(phase / 0.36);
       const sweep = mix(y - 1.1 * unit - 8, 130, progress);
 
-      // Aと同じように上から書体を切り替える。
-      if (phase < 0.36) {
+      // 接地面が目線より高いときは、上の足元を描いてから下の頭を重ねる。
+      if (level === 0 && y - unit < camera.eye) {
+        aboveEye.push([colors, x, y, unit]);
+      } else if (phase < 0.36) {
         ctx.save();
         if (phase > 0) {
           ctx.beginPath();
@@ -304,6 +307,7 @@
       unit *= ratio;
     });
     character(brown, center, bottom - unit, unit, camera);
+    for (const args of aboveEye.reverse()) character(...args, camera);
     if (reveal < 1) {
       ctx.globalAlpha = 1 - reveal;
       ctx.drawImage(icon, -200, -200, 400, 400);
