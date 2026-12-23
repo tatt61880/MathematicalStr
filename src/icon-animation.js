@@ -187,10 +187,11 @@
   bind('.profile-icon', '黄色、青、水色、緑の4体が筆記体、太字、斜体、白抜きのTに変身します', letters, showTime, drawAuthor);
 
   // 頭と胴の厚みを1とし、すべてのTを同じ視点から透視投影する。
-  function character([front, side, ink], x, y, size, eye) {
+  function character([front, side, ink], x, y, size, camera) {
+    const { center, eye, distance } = camera;
     function point(a, b, z = 0.5) {
-      const k = 1380 / (1380 - size * (z - a) * Math.SQRT1_2);
-      return [(x + size * (a + z) * Math.SQRT1_2) * k, eye + (y + size * b - eye) * k];
+      const k = distance / (distance - size * (z - a) * Math.SQRT1_2);
+      return [center + (x - center + size * (a + z) * Math.SQRT1_2) * k, eye + (y + size * b - eye) * k];
     }
     function face(color, ...points) {
       ctx.fillStyle = color;
@@ -204,7 +205,7 @@
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.lineWidth = size * 0.016;
-    face('#918845', [0.68, 0], [0.68, 0, 0.18], [0.97, 1, 0.18], [0.97, 1]);
+    face('#918845', [0.5, 0], [0.5, 0, 0.16], [0.92, 1, 0.16], [0.92, 1]);
     ctx.lineWidth = size * 0.032;
     if (eye > y) {
       for (const a of [-1.5, 0.5]) face(side, [a, 0], [a + 1, 0], [a + 1, 0, -0.5], [a, 0, -0.5]);
@@ -212,10 +213,14 @@
     if (eye > y + size) face(side, [-0.5, 1], [0.5, 1], [0.5, 1, -0.5], [-0.5, 1, -0.5]);
     face(side, [-0.5, 0], [-0.5, 1], [-0.5, 1, -0.5], [-0.5, 0, -0.5]);
     ctx.lineWidth = size * 0.016;
-    face('#ffff8a', [-0.68, 0], [-0.68, 0, 0.18], [-0.97, 1, 0.18], [-0.97, 1]);
+    face('#ffff8a', [-0.5, 0], [-0.5, 0, 0.16], [-0.92, 1, 0.16], [-0.92, 1]);
     ctx.lineWidth = size * 0.032;
     face(side, [-1.5, -1], [-1.5, 0], [-1.5, 0, -0.5], [-1.5, -1, -0.5]);
-    if (eye < y - size) face(front, [-1.5, -1], [1.5, -1], [1.5, -1, -0.5], [-1.5, -1, -0.5]);
+    if (eye < y - size) {
+      ctx.lineWidth = size * 0.008;
+      face(front, [-1.5, -1], [1.5, -1], [1.5, -1, -0.5], [-1.5, -1, -0.5]);
+      ctx.lineWidth = size * 0.032;
+    }
     face(front, [-1.5, -1], [1.5, -1], [1.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1], [-0.5, 0], [-1.5, 0]);
     ctx.lineWidth = size * 0.014;
     face('#bbbb5d', [-1.5, -0.79], [-1.5, -0.4], [-1.5, -0.4, 0.18], [-1.5, -0.79, 0.18]);
@@ -230,14 +235,14 @@
 
   function drawAuthor(icon, elapsed, reduced) {
     const t = reduced ? showTime / 2 : Math.min(elapsed, showTime - elapsed);
-    const reveal = ease((t - 0.36) / 0.2);
+    const reveal = ease((t - 0.16) / 0.2);
     if (!reveal) {
       ctx.drawImage(icon, -200, -200, 400, 400);
       return;
     }
 
     // アイコンの外まで視野を広げ、黄色いTの全身を見せてから横に並ぶ。
-    const pull = ease((t - 0.56) / 0.54);
+    const pull = ease((t - 0.36) / 0.74);
     const spread = ease((t - 1.32) / 0.7);
     const level = ease((t - 1.8) / 0.52);
     const width = mix(200, 320, pull);
@@ -252,11 +257,12 @@
     // 上下の2体はフレームの外に続く。間の4体だけを抜き出す。
     // AtCoderの実力差400での勝率比にちなみ、1段上がるごとに体積を1/6にする。
     const ratio = Math.cbrt(1 / 6);
-    const eye = mix(-132, -80, pull);
-    const center = mix(10, 0, pull);
-    let unit = mix(104 / ratio, 100, pull);
-    let bottom = mix(165 + (2 * 104) / ratio, 200, pull);
-    character(orange, center, bottom + unit / ratio, unit / ratio, eye);
+    // 原画の頭の角と足元に透視投影を合わせ、引きの画面へ連続的に移る。
+    const center = mix(14.5, 0, pull);
+    const camera = { center, eye: mix(-135, -80, pull), distance: mix(980, 1380, pull) };
+    let unit = mix(102 / ratio, 100, pull);
+    let bottom = mix(160, 0, pull) + 2 * unit;
+    character(orange, center, bottom + unit / ratio, unit / ratio, camera);
     cast.forEach(([, label, colors], i) => {
       const ink = colors[2];
       const x = mix(center, [-150, 85, 213, 287][i], spread);
@@ -274,7 +280,7 @@
           ctx.rect(-width, sweep, 2 * width, height - sweep);
           ctx.clip();
         }
-        character(colors, x, y, unit, eye);
+        character(colors, x, y, unit, camera);
         ctx.restore();
       }
       if (phase > 0) {
@@ -294,7 +300,7 @@
       bottom -= 2 * unit;
       unit *= ratio;
     });
-    character(brown, center, bottom - unit, unit, eye);
+    character(brown, center, bottom - unit, unit, camera);
     if (reveal < 1) {
       ctx.globalAlpha = 1 - reveal;
       ctx.drawImage(icon, -200, -200, 400, 400);
