@@ -181,18 +181,33 @@
     updateResults(resetScroll);
   }
 
-  undoButton.addEventListener('click', () => {
+  function undoReplacement() {
     if (previousInput === null) return;
     input.value = previousInput;
     finishEdit(true);
     input.focus({ preventScroll: true });
+  }
+
+  // ボタンで置き換えた直後の1回だけ、入力欄の取り消し操作でも元の文字列を復元する。
+  undoButton.addEventListener('click', undoReplacement);
+  input.addEventListener('keydown', (event) => {
+    if (previousInput === null || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+    event.preventDefault();
+    undoReplacement();
   });
   let replacesAll = false;
-  input.addEventListener('beforeinput', () => {
+  input.addEventListener('beforeinput', (event) => {
+    if (previousInput !== null && event.inputType === 'historyUndo' && event.cancelable && !event.defaultPrevented) {
+      event.preventDefault();
+      undoReplacement();
+      return;
+    }
     replacesAll = input.selectionStart === 0 && input.selectionEnd === input.value.length;
   });
   input.addEventListener('input', (event) => {
-    finishEdit(replacesAll || event.inputType === 'historyUndo' || event.inputType === 'historyRedo');
+    if (previousInput !== null && event.inputType === 'historyUndo') undoReplacement();
+    else finishEdit(replacesAll || event.inputType === 'historyUndo' || event.inputType === 'historyRedo');
     replacesAll = false;
   });
   fullwidth.addEventListener('change', () => updateResults());
