@@ -31,6 +31,7 @@ npm test
 npm run lint
 ```
 
-`npm run lint` はチェックのみです。自動修正・整形には `npm run lint:fix` を使います。
+`npm run lint` はHTMLを検証し、JavaScriptとCSSを自動修正・整形します。`npm run lint:fix` ではHTMLの検証を省きます。
+`npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックを含む検査に合格したコミットだけを公開します。
 
 公開版のヘッダーには、配信用のHTMLを生成した日付を日本時間で表示します。日付にマウスを合わせるかタップすると、時刻も確認できます。ローカル版は `LOCAL` と表示します。
