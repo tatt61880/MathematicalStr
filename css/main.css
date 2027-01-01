@@ -34,12 +34,15 @@ input {
 }
 
 button {
-  min-height: 44px;
-  padding: 7px 12px;
   font-size: 0.875rem;
   color: #213a76;
   touch-action: manipulation;
   cursor: pointer;
+}
+
+button:not(:where(.icon-button)) {
+  min-height: 44px;
+  padding: 7px 12px;
   background: #f2f5ff;
   border: 1px solid #9aaada;
   border-radius: 7px;
@@ -48,11 +51,14 @@ button {
 button:disabled {
   color: #68738b;
   cursor: default;
+}
+
+button:not(:where(.icon-button)):disabled {
   background: #f5f6f8;
   border-color: #d4d9e3;
 }
 
-button:hover:not(:disabled) {
+button:not(:where(.icon-button)):enabled:hover {
   background: #e1e8ff;
 }
 

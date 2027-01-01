@@ -213,12 +213,9 @@ a[target='_blank']::after {
   }
 }
 
-button.icon-button,
-button.icon-button:disabled,
-button.icon-button:hover:not(:disabled) {
+.icon-button {
   display: block;
   flex: none;
-  min-height: 0;
   padding: 0;
   background: none;
   border: 0;
